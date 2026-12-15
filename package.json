@@ -1,0 +1,76 @@
+{
+  "name": "marctype",
+  "version": "1.2.0",
+  "description": "Voice dictation for Windows: hold Alt+1, speak, and the text is pasted at the cursor.",
+  "main": "src/main.js",
+  "license": "MIT",
+  "author": "Kevin Marcacini",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KevinMarcs/marctype.git"
+  },
+  "homepage": "https://github.com/KevinMarcs/marctype#readme",
+  "bugs": {
+    "url": "https://github.com/KevinMarcs/marctype/issues"
+  },
+  "scripts": {
+    "start": "node scripts/com-cache.js electron .",
+    "instalar": "node scripts/com-cache.js npm ci --prefer-offline && node scripts/com-cache.js node node_modules/electron/install.js",
+    "test": "node --test \"test/*.test.js\"",
+    "icone": "node scripts/gerar-icone.js",
+    "dist": "node scripts/com-cache.js electron-builder --win nsis --publish never",
+    "dist:teste": "node scripts/pacote-teste.js"
+  },
+  "dependencies": {
+    "uiohook-napi": "1.5.5"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.kevinmarcs.marctype",
+    "productName": "MarcType",
+    "npmRebuild": false,
+    "electronDist": "node_modules/electron/dist",
+    "electronVersion": "45.7.0",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**",
+      "assets/**",
+      "package.json",
+      "!src/autoteste.js",
+      "!src/gancho-teste.js",
+      "!node_modules/uiohook-napi/prebuilds/{darwin,linux}*/**",
+      "!node_modules/uiohook-napi/{libuiohook,src}/**"
+    ],
+    "asarUnpack": [
+      "node_modules/uiohook-napi/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icone.ico",
+      "signExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createStartMenuShortcut": true,
+      "createDesktopShortcut": false,
+      "shortcutName": "MarcType",
+      "artifactName": "MarcType Setup ${version}.exe",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

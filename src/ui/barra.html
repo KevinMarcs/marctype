@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>MarcType - barra</title>
+<link rel="stylesheet" href="barra.css">
+</head>
+<body>
+<div id="pilula" class="oculta" role="status" aria-live="polite">
+  <span id="ponto" class="ponto"></span>
+  <canvas id="onda" width="120" height="28"></canvas>
+  <span id="texto"></span>
+  <button id="acao" type="button" hidden></button>
+</div>
+<script src="barra.js"></script>
+</body>
+</html>

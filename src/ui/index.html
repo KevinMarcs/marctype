@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MarcType</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>MarcType</h1>
+  <nav role="tablist" aria-label="Telas">
+    <button role="tab" id="aba-historico" aria-controls="tela-historico" aria-selected="true">Histórico</button>
+    <button role="tab" id="aba-aulas" aria-controls="tela-aulas" aria-selected="false" tabindex="-1">Aulas</button>
+    <button role="tab" id="aba-config" aria-controls="tela-config" aria-selected="false" tabindex="-1">Configurações</button>
+  </nav>
+  <span id="dica" class="dica"></span>
+</header>
+
+<div id="avisos" aria-live="polite"></div>
+
+<main>
+  <section id="tela-historico" role="tabpanel" aria-labelledby="aba-historico">
+    <div class="barra-topo">
+      <label class="busca"><span class="so-leitor">Buscar no histórico</span>
+        <input id="busca" type="search" placeholder="Buscar no texto" autocomplete="off"></label>
+      <button id="tentar-todos" class="secundario" hidden>Tentar todos os pendentes</button>
+    </div>
+    <ul id="lista" class="lista"></ul>
+    <p id="vazio" class="vazio" hidden></p>
+  </section>
+
+  <section id="tela-aulas" role="tabpanel" aria-labelledby="aba-aulas" hidden>
+    <form id="aula-form" class="aula-form" autocomplete="off">
+      <label class="aula-titulo"><span class="so-leitor">Título da aula (opcional)</span>
+        <input id="aula-titulo" type="text" maxlength="120" placeholder="Título da aula (opcional)"></label>
+      <label class="aula-idioma"><span class="so-leitor">Idioma da aula</span><select id="aula-idioma"></select></label>
+      <button type="submit" id="aula-botao" class="principal">Gravar aula</button>
+    </form>
+    <div id="aula-vivo" class="aula-vivo" hidden role="status">
+      <span class="ponto-rec" aria-hidden="true"></span>
+      <strong id="aula-tempo">00:00</strong>
+      <span class="medidor" aria-hidden="true"><i id="aula-nivel"></i></span>
+      <span id="aula-som" class="aula-som"></span>
+    </div>
+    <p id="aula-erro" class="aviso erro" hidden></p>
+    <p class="ajuda">Grava o som que sai do computador (a aula em vídeo), mesmo com a janela fechada. Ao parar, o MarcType transcreve e salva a nota. O ditado com <kbd>Alt+1</kbd> continua funcionando.</p>
+    <ul id="aula-lista" class="lista"></ul>
+    <p id="aula-vazio" class="vazio" hidden>Nenhuma aula ainda. Toque o vídeo, clique em Gravar aula e deixe rolar.</p>
+  </section>
+
+  <section id="tela-config" role="tabpanel" aria-labelledby="aba-config" hidden>
+    <form id="form" autocomplete="off">
+      <fieldset>
+        <legend>Atalho e microfone</legend>
+        <div class="linha"><span class="rotulo">Atalho para falar</span>
+          <span class="valor"><kbd id="atalho-atual">Alt+1</kbd> <button type="button" id="mudar-atalho" class="secundario">Mudar</button></span></div>
+        <p class="ajuda" id="ajuda-atalho">Segure, fale e solte. Dois toques rápidos travam a gravação (mãos livres); um novo toque, depois de meio segundo, envia. Um toque só, curto, cancela. Esc cancela e, se a gravação passou de meio segundo, dá 5 segundos para Desfazer.</p>
+        <div class="linha"><span class="rotulo">Colar o último texto</span>
+          <span class="valor"><kbd id="atalho-ultimo">Alt+Shift+1</kbd> <button type="button" id="mudar-ultimo" class="secundario">Mudar</button></span></div>
+        <p class="ajuda">Cola de novo o texto mais recente do histórico, onde estiver o cursor.</p>
+        <label class="linha marca"><input type="checkbox" id="som-inicio"> <span>Tocar um som curto quando a gravação começar</span></label>
+        <p class="ajuda">O microfone fica aberto por 15 segundos depois de cada gravação, para a próxima fala não perder o começo. O Windows mostra o ícone de microfone nesse tempo.</p>
+        <label class="linha"><span class="rotulo">Microfone</span>
+          <select id="microfone"></select></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Idiomas</legend>
+        <label class="linha"><span class="rotulo">Modo</span>
+          <select id="modo-idioma"><option value="lista">Escolher os idiomas</option><option value="auto">Automático</option></select></label>
+        <div id="bloco-idiomas">
+          <label class="linha"><span class="rotulo">Idioma principal</span><select id="principal"></select></label>
+          <div class="linha"><span class="rotulo">Também falo</span><span id="secundarios" class="grupo"></span></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Transcrição</legend>
+        <label class="linha"><span class="rotulo">Modelo</span>
+          <select id="modelo"><option value="scribe_v3">Scribe v3 (padrão)</option><option value="scribe_v2">Scribe v2 (não mistura idiomas)</option></select></label>
+        <label class="linha marca"><input type="checkbox" id="fala-limpa"> <span>Fala limpa: tirar "é...", falsos começos e repetições</span></label>
+        <label class="linha topo"><span class="rotulo">Dicionário pessoal</span>
+          <textarea id="dicionario" rows="4" placeholder="Um termo por linha, como nomes de pessoas e de empresas"></textarea></label>
+        <p class="ajuda aviso-custo">Usar o dicionário aumenta o custo da transcrição em 20%. Deixe vazio se não precisar. Cada termo tem até 50 letras e 5 palavras, sem &lt; &gt; { } [ ] \</p>
+        <p class="ajuda erro" id="erro-dicionario" hidden></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Sistema</legend>
+        <label class="linha marca"><input type="checkbox" id="iniciar-windows"> <span>Abrir o MarcType quando o Windows iniciar</span></label>
+        <label class="linha"><span class="rotulo">Apagar áudios após</span>
+          <span class="valor"><input id="dias" type="number" min="0" max="3650" step="1"> dias <span class="ajuda-inline">(0 = nunca; o texto fica)</span></span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Aulas</legend>
+        <div class="linha"><span class="rotulo">Pasta das notas</span>
+          <span class="valor valor-pasta"><code id="pasta-aulas"></code> <button type="button" id="mudar-pasta" class="secundario">Mudar</button></span></div>
+        <p class="ajuda">Cada aula vira uma nota nessa pasta (ela precisa existir). O áudio das aulas também é apagado após o prazo de "Apagar áudios após", mas só depois de a aula virar nota.</p>
+        <p id="estado-chave-aula" class="ajuda"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Chave da ElevenLabs</legend>
+        <p id="estado-chave" class="ajuda"></p>
+        <div class="linha"><input id="chave" type="password" placeholder="Cole a chave aqui, se não usar a variável de ambiente" autocomplete="off" spellcheck="false">
+          <button type="button" id="guardar-chave" class="secundario">Guardar</button>
+          <button type="button" id="remover-chave" class="secundario" hidden>Remover</button></div>
+        <p class="ajuda">A chave nunca aparece na tela. Guardada aqui, fica cifrada pelo Windows.</p>
+      </fieldset>
+      <p id="salvo" class="salvo" role="status"></p>
+    </form>
+    <p class="versao" id="versao"></p>
+  </section>
+</main>
+<script src="app.js"></script>
+<script src="tela-aulas.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+html, body { margin: 0; background: transparent; overflow: hidden; font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif; user-select: none; }
+body { display: flex; align-items: center; justify-content: center; height: 100vh; }
+#pilula {
+  box-sizing: border-box; display: flex; align-items: center; gap: 10px; height: 44px; max-width: 100%; padding: 0 18px;
+  background: rgba(24, 27, 31, .96); color: #f2f4f5; border-radius: 22px; border: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .35); font-size: 13px; line-height: 1.2;
+}
+#pilula.oculta { visibility: hidden; }
+.ponto { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #ff5a4d; }
+#pilula[data-estado="gravando"] .ponto, #pilula[data-estado="travado"] .ponto { animation: pulsa 1.1s ease-in-out infinite; }
+#pilula[data-estado="transcrevendo"] .ponto { background: #8c9bff; animation: pulsa .8s ease-in-out infinite; }
+#pilula[data-estado="ok"] .ponto { background: #5ec26a; }
+#pilula[data-estado="erro"] .ponto { background: #ffb347; }
+#pilula[data-estado="aviso"] .ponto { background: #ffb347; }
+#pilula[data-estado="cancelado"] .ponto { background: #9aa6ad; }
+#pilula[data-estado="erro"] #onda, #pilula[data-estado="transcrevendo"] #onda, #pilula[data-estado="ok"] #onda,
+#pilula[data-estado="aviso"] #onda, #pilula[data-estado="cancelado"] #onda { display: none; }
+/* Com botão, a barrinha ocupa a janela toda: a janela aceita o clique, então não pode sobrar área vazia em volta. */
+#pilula.larga { width: 100%; }
+#acao { flex: none; margin-left: auto; font: inherit; font-weight: 600; color: #0a0b10; background: #8c9bff; border: 0; border-radius: 14px; padding: 5px 14px; cursor: pointer; }
+#acao:hover { background: #a6b1ff; }
+#acao[hidden] { display: none; }
+#texto { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+@keyframes pulsa { 50% { opacity: .35; transform: scale(.8); } }
+@media (prefers-reduced-motion: reduce) { .ponto { animation: none !important; } }
